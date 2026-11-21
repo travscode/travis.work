@@ -46,3 +46,6 @@ next-env.d.ts
 # raw video exports (use compressed .mp4 in the site)
 *.mov
 *.MOV
+
+# local CMS data (users + projects added in /admin)
+/.cms

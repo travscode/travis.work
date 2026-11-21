@@ -5,11 +5,15 @@ import matter from "gray-matter";
 import { marked } from "marked";
 import { projects } from "@/data/projects";
 import { projectSlug } from "@/lib/slug";
+import { getLiveCmsProjects } from "@/lib/cms/projects";
 
 export type Project = (typeof projects)[number] & {
   slug?: string;
   details?: string;
   portrait?: boolean;
+  /** Set on projects added through /admin */
+  cms?: boolean;
+  updatedAt?: string;
 };
 
 export interface Stat {
@@ -36,8 +40,24 @@ export function getWork(): Project[] {
   return (projects as Project[]).filter((p) => !p.useH1);
 }
 
-export function getProject(slug: string) {
-  const work = getWork();
+/**
+ * Every live project, including ones added through /admin (newest first,
+ * ahead of the hand-written ones). Unreleased drops are never in here.
+ */
+export async function getAllWork(): Promise<Project[]> {
+  let cms: Project[] = [];
+  try {
+    cms = (await getLiveCmsProjects()).map((p) => ({ ...p, cms: true }) as unknown as Project);
+  } catch (e) {
+    // A store outage shouldn't take the portfolio down with it
+    console.warn(`[work] Couldn't load CMS projects: ${(e as Error).message}`);
+  }
+  const taken = new Set(cms.map(projectSlug));
+  return [...cms, ...getWork().filter((p) => !taken.has(projectSlug(p)))];
+}
+
+export async function getProject(slug: string) {
+  const work = await getAllWork();
   const index = work.findIndex((p) => projectSlug(p) === slug);
   if (index === -1) return null;
   return {

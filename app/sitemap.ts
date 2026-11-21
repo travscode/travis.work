@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllServices } from "@/data/services";
 import { SITE_URL } from "@/lib/seo";
-import { getWork } from "@/lib/work";
+import { getAllWork } from "@/lib/work";
 import { getPosts } from "@/lib/thoughts";
 import { locations } from "@/data/locations";
 import { industries } from "@/data/industries";
@@ -10,7 +10,10 @@ import { lastModified } from "@/lib/lastmod";
 
 // lastModified comes from git history of each page's source files (see
 // lib/lastmod.ts), so a URL only reports a change when its content changed.
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const work = await getAllWork();
   const services = getAllServices();
   const servicesLm = lastModified("data/services.js", "data/designServices.js", "components/services/ServicePage.tsx", "app/services/[service]/page.tsx");
   const locationsLm = lastModified("data/locations.js", "components/locations", "app/locations/[slug]/page.tsx");
@@ -42,9 +45,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    ...getWork().map((p) => ({
+    ...work.map((p) => ({
       url: `${SITE_URL}/work/${projectSlug(p)}`,
-      lastModified: p.details
+      lastModified: p.cms
+        ? new Date(p.updatedAt || Date.now())
+        : p.details
         ? lastModified(`content/${p.details}`, "app/work/[slug]/page.tsx")
         : lastModified("data/projects.js", "app/work/[slug]/page.tsx"),
       changeFrequency: "yearly" as const,

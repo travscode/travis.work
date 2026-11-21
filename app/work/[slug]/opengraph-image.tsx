@@ -7,7 +7,7 @@ export const alt = "Project by Travis Weerts";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const found = getProject(slug);
+  const found = await getProject(slug);
   if (!found) return ogCard({ kicker: "Work", title: "Travis Weerts" });
   const { project } = found;
   const details = getDetails(project);

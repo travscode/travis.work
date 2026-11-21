@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProjectPage from "@/components/work/ProjectPage";
-import { getWork, getProject, getDetails, plain } from "@/lib/work";
+import { getAllWork, getProject, getDetails, plain } from "@/lib/work";
 import { projectSlug } from "@/lib/slug";
 import { SITE_URL, PERSON_ID, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
@@ -9,15 +9,17 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
+// Projects added in /admin can appear after a build, so unknown slugs are
+// looked up on demand (and 404 if they don't exist or haven't dropped yet)
+export const revalidate = 60;
 
-export function generateStaticParams() {
-  return getWork().map((p) => ({ slug: projectSlug(p) }));
+export async function generateStaticParams() {
+  return (await getAllWork()).map((p) => ({ slug: projectSlug(p) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const found = getProject(slug);
+  const found = await getProject(slug);
   if (!found) return { title: "Project not found" };
   const { project } = found;
   const details = getDetails(project);
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-  const found = getProject(slug);
+  const found = await getProject(slug);
   if (!found) notFound();
   const { project, prev, next } = found;
   const details = getDetails(project);

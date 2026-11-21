@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import WorkIndex from "@/components/work/WorkIndex";
-import { getWork, getDetails } from "@/lib/work";
+import { getAllWork, getDetails } from "@/lib/work";
 import { projectSlug } from "@/lib/slug";
 import { SITE_URL, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
@@ -15,8 +15,10 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: `${SITE_URL}/work`, siteName: "Travis Weerts", locale: "en_AU", type: "website" },
 };
 
-export default function WorkPage() {
-  const work = getWork().map((p) => ({
+export const revalidate = 60;
+
+export default async function WorkPage() {
+  const work = (await getAllWork()).map((p) => ({
     slug: projectSlug(p),
     label: p.label,
     year: p.year,

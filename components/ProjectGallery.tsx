@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -13,6 +13,7 @@ import FillPill from "@/components/FillPill";
 import { serviceHref, splitServices } from "@/lib/serviceLinks";
 import { projectHref, projectSlug } from "@/lib/slug";
 import { BOOKING_URL, BOOKING_LABEL } from "@/data/site";
+import DropCountdown from "@/components/DropCountdown";
 
 interface Project {
   label: string;
@@ -32,12 +33,25 @@ interface Project {
   tags?: string[];
   useH1?: boolean;
   linkLabel?: string;
+  /** The "next drop" teaser spine (not a real project) */
+  isDrop?: boolean;
+}
+
+export interface NextDrop {
+  /** Shown as #number: the project count once this one lands */
+  number: number;
+  releaseAt: string;
 }
 
 interface ProjectGalleryProps {
   projects: Project[];
   paddingTop: number;
+  /** Upcoming drop, shown as a spine just left of the welcome card */
+  drop?: NextDrop | null;
 }
+
+const DROP_IMAGE = "/assets/media/static.gif";
+const DROP_ASPECT = 0.75;
 
 // Shared easing — a slow-out curve that feels like a CD case sliding off a shelf
 const EASE_SLIDE = [0.76, 0, 0.24, 1] as const;
@@ -113,7 +127,7 @@ const MoreLink = ({ href }: { href: string }) => (
 // The raw files in /public are huge (some PNGs are 5MB). Route them through
 // Next's image optimiser so the browser gets a resized WebP/AVIF instead.
 const optimized = (src: string, w = 1920) =>
-  src.startsWith("/")
+  src.startsWith("/") && !src.endsWith(".gif")
     ? `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=80`
     : src;
 
@@ -132,12 +146,60 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // A query string (not a #hash) so the browser never jumps the page.
 const PROJECT_PARAM = "project";
 
-const linkedIndex = (projects: Project[]) => {
+const linkedIndex = (projects: Project[], home: number) => {
   const slug = new URLSearchParams(window.location.search).get(PROJECT_PARAM);
-  if (!slug) return 0;
+  if (!slug) return home;
   const i = projects.findIndex((p) => projectSlug(p) === slug);
-  return i > 0 ? i : 0;
+  return i >= 0 ? i : home;
 };
+
+// ---- The "next drop" spine ----
+const DropMedia = ({ drop, className }: { drop: NextDrop; className?: string }) => (
+  <div
+    className={cn("!relative !block overflow-hidden bg-tw-grey-dark text-tw-white", className)}
+    style={{ aspectRatio: DROP_ASPECT }}
+  >
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={DROP_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+      <div className="font-object-heavy text-[18vw] md:text-[6vw] leading-none -tracking-[0.04em]">#{drop.number}</div>
+      <div className="text-[11px] uppercase tracking-[0.3em] text-tw-white/70">Next drop</div>
+      <DropCountdown releaseAt={drop.releaseAt} className="font-object-bold text-2xl md:text-[1.6vw] text-tw-accent" />
+    </div>
+  </div>
+);
+
+const DropInfo = ({ drop, item }: { drop: NextDrop; item: Variants }) => (
+  <>
+    <motion.h3 variants={item} className="info_block w-[300px] font-object-bold text-xl leading-tight whitespace-normal">
+      Drop #{drop.number} is on its way
+    </motion.h3>
+    <motion.div variants={item} className="info_block">
+      <div className="label">Drops in</div>
+      <DropCountdown releaseAt={drop.releaseAt} className="content font-object-bold text-base text-tw-accent" />
+    </motion.div>
+    <motion.div variants={item} className="info_block pt-4">
+      <div className="content w-[300px] max-w-[300px] whitespace-normal">
+        I only take on a couple of projects at a time, so each one gets my full attention. When a new one&apos;s
+        ready, it drops right here.
+        <br />
+        <br />
+        I&apos;m pretty selective about who I work with... but if you&apos;ve got something worth building, your
+        project could be drop #{drop.number + 1}.
+      </div>
+    </motion.div>
+    <motion.div variants={item} className="info_block pt-2">
+      <FillPill
+        href={BOOKING_URL}
+        external={BOOKING_URL.startsWith("http")}
+        onClick={stop}
+        className="px-5 py-2.5 text-sm font-object-bold"
+      >
+        Claim the next drop →
+      </FillPill>
+    </motion.div>
+  </>
+);
 
 // Hover preview: how long it lingers after leaving the spines, and how long
 // it stays off while a card is sliding open (so a spine passing under a
@@ -152,9 +214,20 @@ const PRELOAD_COUNT = 6;
 const PRELOAD_MAX_MS = 6000;
 
 const ProjectGallery: React.FC<ProjectGalleryProps> = ({
-  projects,
+  projects: work,
   paddingTop = 110,
+  drop = null,
 }) => {
+  // The drop spine sits first (far left), but the welcome card right after it
+  // is still the one that opens on load
+  const projects = useMemo<Project[]>(
+    () =>
+      drop
+        ? [{ label: `#${drop.number} Next drop`, slug: "next-drop", year: "", imageUrl: DROP_IMAGE, isDrop: true }, ...work]
+        : work,
+    [drop, work],
+  );
+  const homeIndex = drop ? 1 : 0;
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -201,13 +274,16 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
     document_.documentElement.style.overflow = "hidden";
 
     const measure = (index: number) =>
-      loadAspect(optimized(projects[index].imageUrl)).then((a) => {
+      (projects[index].isDrop
+        ? Promise.resolve(DROP_ASPECT)
+        : loadAspect(optimized(projects[index].imageUrl))
+      ).then((a) => {
         if (cancelled) return;
         setAspects((prev) => ({ ...prev, [index]: a }));
         setProgress((p) => p + 1);
       });
 
-    const start = linkedIndex(projects);
+    const start = linkedIndex(projects, homeIndex);
     const criticalIdx = new Set(
       desktop
         ? [...Array(Math.min(PRELOAD_COUNT, projects.length)).keys(), start]
@@ -231,7 +307,7 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
       await wait(750);
       if (cancelled) return;
       setActiveIndex(start); // first (or linked) card slides open
-      if (start > 0 && !desktop) {
+      if (start !== homeIndex && !desktop) {
         document_
           .querySelector(`[data-project-index="${start}"]`)
           ?.scrollIntoView({ block: "start" });
@@ -306,12 +382,12 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
   useEffect(() => {
     if (!ready) return;
     const url = new URL(window.location.href);
-    if (activeIndex <= 0) url.searchParams.delete(PROJECT_PARAM);
+    if (activeIndex < 0 || activeIndex === homeIndex) url.searchParams.delete(PROJECT_PARAM);
     else url.searchParams.set(PROJECT_PARAM, projectSlug(projects[activeIndex]));
     if (url.href !== window.location.href) {
       window.history.replaceState(window.history.state, "", url);
     }
-  }, [activeIndex, ready, projects]);
+  }, [activeIndex, ready, projects, homeIndex]);
 
   // ---- Hover preview over closed spines ----
   const clearPreviewTimer = () => {
@@ -451,6 +527,11 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects.length, isMobile]);
 
+  const mobileOrder = useMemo(
+    () => (drop ? [1, 0, ...projects.slice(2).map((_, i) => i + 2)] : projects.map((_, i) => i)),
+    [drop, projects],
+  );
+
   const mediaClass = cn(`
     media h-[calc(100%-2.6vw)] w-auto m-[1.3vw_1.3vw_0_4vw]
     object-cover rounded-[0.6vw] max-w-none inline
@@ -554,11 +635,11 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                     >
                       <h4 className="label">{project.label}</h4>
                       <motion.p
-                        className="year text-[1.25vw]"
+                        className={cn("year text-[1.25vw]", project.isDrop && "text-tw-accent")}
                         initial={false}
                         animate={{
-                          opacity: isActive || hoverIndex === index ? 1 : 0,
-                          x: isActive || hoverIndex === index ? 0 : -12,
+                          opacity: project.isDrop || isActive || hoverIndex === index ? 1 : 0,
+                          x: project.isDrop || isActive || hoverIndex === index ? 0 : -12,
                         }}
                         transition={{
                           duration: isActive ? 0.5 : 0.3,
@@ -566,7 +647,7 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                           ease: EASE_OUT,
                         }}
                       >
-                        {project.year}
+                        {project.isDrop && drop ? <DropCountdown releaseAt={drop.releaseAt} /> : project.year}
                       </motion.p>
                     </div>
 
@@ -592,7 +673,9 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                         }}
                         style={{ transformOrigin: "left center" }}
                       >
-                        {project.videoUrl ? (
+                        {project.isDrop && drop ? (
+                          <DropMedia drop={drop} className={mediaClass} />
+                        ) : project.videoUrl ? (
                           <video
                             ref={(el) => {
                               videoRefs.current[index] = el;
@@ -633,6 +716,10 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                         initial="closed"
                         animate={isActive ? "open" : "closed"}
                       >
+                        {project.isDrop && drop ? (
+                          <DropInfo drop={drop} item={infoItem} />
+                        ) : (
+                        <>
                         {project.useH1 ? (
                           <motion.h1
                             variants={infoItem}
@@ -755,6 +842,8 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                             <MoreLink href={projectHref(project)} />
                           </motion.div>
                         )}
+                        </>
+                        )}
                       </motion.div>
                     </motion.div>
                   </div>
@@ -766,7 +855,25 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
           // Mobile view - vertical stacking
           <div className="py-4 px-4">
             <div className="flex flex-col space-y-6">
-              {projects.map((project, index) => (
+              {mobileOrder.map((index) => {
+                const project = projects[index];
+                if (project.isDrop && drop) {
+                  return (
+                    <div key={index} data-project-index={index} className="project relative pt-10 border-b border-tw-grey-dark pb-15 text-tw-white">
+                      <DropMedia drop={drop} className="w-full rounded-2xl border border-tw-grey-dark mb-6" />
+                      <motion.div
+                        className="info text-xs flex flex-col gap-2"
+                        variants={infoContainer}
+                        initial="closed"
+                        whileInView="open"
+                        viewport={{ once: true, margin: "-10% 0px" }}
+                      >
+                        <DropInfo drop={drop} item={infoItem} />
+                      </motion.div>
+                    </div>
+                  );
+                }
+                return (
                 <div
                   key={index}
                   data-project-index={index}
@@ -954,7 +1061,8 @@ const ProjectGallery: React.FC<ProjectGalleryProps> = ({
                     </motion.div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

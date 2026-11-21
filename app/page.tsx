@@ -6,6 +6,8 @@ import { SITE_URL, PERSON_ID, JsonLd } from "@/lib/seo";
 import { projectHref } from "@/lib/slug";
 import HomeIntro from "@/components/HomeIntro";
 import SiteFooter from "@/components/services/SiteFooter";
+import { getAllWork } from "@/lib/work";
+import { getNextDrop } from "@/lib/cms/projects";
 
 export const metadata: Metadata = {
   alternates: {
@@ -13,9 +15,19 @@ export const metadata: Metadata = {
   },
 };
 
+// Picks up projects and drops from /admin (saving there also refreshes it straight away)
+export const revalidate = 60;
+
 const paddingTop = 100;
-export default function Home() {
-  const work = projects.filter((p) => !p.useH1);
+export default async function Home() {
+  const work = await getAllWork();
+  const intro = projects.filter((p) => p.useH1);
+  let drop = null;
+  try {
+    const next = await getNextDrop();
+    // Its number is the project count once it lands
+    if (next?.releaseAt) drop = { number: work.length + 1, releaseAt: next.releaseAt };
+  } catch {}
   return (
     <>
       <JsonLd
@@ -40,7 +52,7 @@ export default function Home() {
       <div className="min-h-screen flex flex-col bg-t-black font-object-regular">
         <Header title="Travis Weerts Design" />
         <main className="flex-grow">
-          <ProjectGallery projects={projects} paddingTop={paddingTop} />
+          <ProjectGallery projects={[...intro, ...work]} drop={drop} paddingTop={paddingTop} />
           <HomeIntro />
         </main>
         <SiteFooter />
