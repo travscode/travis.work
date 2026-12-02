@@ -445,6 +445,22 @@ export const projects = [
     notes:
       "I really enjoyed working on this project. Working with the team to create an in-store display that was both functional and aesthetically pleasing for such an iconic wine estate was a dream gig.",
   },
+  {
+    label: "Cablesmiths",
+    details: "work/cablesmiths.md",
+    year: "2019",
+    imageUrl: "/assets/media/cablesmiths_custom_audio_cables_web_design.jpg",
+    services: "Web Design, Web Development, Shopify, Ecommerce",
+    client: "Cablesmiths",
+    agency: "Dilate",
+    agencyLink: "https://dilate.com.au/",
+    link: "https://cablesmiths.com",
+    linkLabel: "Visit cablesmiths.com",
+    // Listed on /work and service pages only, not the homepage gallery
+    hideOnHome: true,
+    notes:
+      "I designed and built the online store for Cablesmiths, the Australian maker of custom pro audio and video cables, through the agency Dilate. A Shopify store built around a big, technical range... guitar, microphone, pro audio and SDI video cables, easy to browse and easy to buy.",
+  },
   // {
   //   label: "Pellar",
   //   year: "2024",

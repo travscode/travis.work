@@ -3,6 +3,8 @@
 
 const RULES: [RegExp, string][] = [
   [/wordpress/i, "/services/wordpress"],
+  [/amazon/i, "/services/amazon-storefront"],
+  [/shopify/i, "/services/shopify"],
   [/\bgeo\b|ai search|generative engine/i, "/services/geo"],
   [/\bseo\b/i, "/services/seo"],
   [/app design/i, "/services/app-design"],

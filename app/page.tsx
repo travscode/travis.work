@@ -20,7 +20,8 @@ export const revalidate = 60;
 
 const paddingTop = 100;
 export default async function Home() {
-  const work = await getAllWork();
+  // Some projects (hideOnHome) live on /work and service pages only
+  const work = (await getAllWork()).filter((p) => !(p as { hideOnHome?: boolean }).hideOnHome);
   const intro = projects.filter((p) => p.useH1);
   let drop = null;
   try {

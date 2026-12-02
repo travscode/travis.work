@@ -287,7 +287,7 @@ export const services = {
         a: "Absolutely. I build on a CMS that suits you — usually WordPress or a headless CMS — and walk you through it on launch day so you can edit pages, add posts and swap images without calling anyone.",
       },
     ],
-    relatedWork: ["Wendy's Hamburgers", "DUET", "The Raveonettes"],
+    relatedWork: ["Wendy's Hamburgers", "DUET", { label: "Cablesmiths", services: "Online store design & build" }],
     related: ["web-development", "ui-ux", "seo", "wordpress"],
   },
 
@@ -2139,8 +2139,67 @@ export const services = {
       { q: "Can you customise my existing Shopify theme?", a: "Absolutely. I can refine an existing theme, fix speed issues or build custom sections without starting from scratch." },
       { q: "Do you build custom Shopify apps?", a: "For specific needs, yes. Often an existing app does the job, so I'll recommend the simplest option first." },
     ],
-    relatedWork: ["Hunter Markets", "BOOBOOK Bottles & Bar", "Cirillo 1850 Estate"],
-    related: ["web-design", "woocommerce", "seo", "brand"],
+    relatedWork: [{ label: "Cablesmiths", services: "Shopify store design & build" }, "Hunter Markets", "BOOBOOK Bottles & Bar"],
+    related: ["web-design", "woocommerce", "amazon-storefront", "seo"],
+  },
+
+  "amazon-storefront": {
+    title: "Amazon Storefront Developer",
+    slug: "amazon-storefront",
+    tag: "Amazon Storefront",
+    group: "platform",
+    showInServices: false,
+    art: "structure",
+    metaTitle: "Amazon Storefront Developer Perth | Amazon Brand Store Design",
+    metaDescription:
+      "Amazon storefront developer and designer in Perth. Custom Amazon Brand Stores, A+ Content and listing images that make your brand look as good on Amazon as it does on your own site.",
+    h1: "An Amazon storefront developer who makes your brand look like a brand.",
+    kicker: "Amazon Brand Store · A+ Content · Ecommerce",
+    images: { square: "services/web-design-perth-travis-weerts.jpg" },
+    hero: {
+      headline: "An Amazon storefront developer who makes your brand look like a brand.",
+      subheadline: "Branded Amazon storefronts that feel like your own shop, not a search results page.",
+      description:
+        "I design and build Amazon Brand Stores for Australian brands... the custom storefront, the pages behind it and the A+ Content on every product. Same eye for detail as the online stores I build, like the Cablesmiths store I designed and built with Dilate.",
+      cta: "Talk about your storefront",
+    },
+    story:
+      "Most Amazon storefronts are a logo and a grid of products, so shoppers bounce back to search and buy from whoever is cheapest. A proper branded storefront tells people who you are, groups your range the way customers actually shop and keeps them browsing your products instead of a competitor's. I plan it like a website, design it like a campaign and build it inside Amazon's Store Builder so you can keep it up to date.",
+    benefits: [
+      { title: "Looks like your brand", description: "Custom tiles, imagery and layouts so your Amazon storefront matches your website and packaging." },
+      { title: "Built to keep shoppers", description: "Clear categories, hero products and cross-links so people browse your range instead of clicking away." },
+      { title: "A+ Content to match", description: "Product detail pages with branded A+ modules, comparison charts and lifestyle images that answer questions before they're asked." },
+      { title: "One person for web and Amazon", description: "I also build Shopify and custom online stores, so your website and your Amazon storefront feel like one brand." },
+    ],
+    process: [
+      { step: 1, title: "Plan", description: "Your range, your best sellers and how customers search for what you sell." },
+      { step: 2, title: "Design", description: "Storefront structure, page layouts, tiles and imagery designed around your products." },
+      { step: 3, title: "Build", description: "Built in Amazon's Store Builder, tested on desktop and the Amazon app, then submitted for approval." },
+      { step: 4, title: "Launch & refine", description: "Go live, check the Store Insights and keep improving pages as your range grows." },
+    ],
+    features: [
+      "Amazon Brand Store design",
+      "Store Builder setup",
+      "Multi-page storefronts",
+      "A+ Content",
+      "Premium A+ Content",
+      "Listing & lifestyle images",
+      "Brand Story modules",
+      "Seasonal & promo pages",
+      "Store Insights review",
+      "Shopify & website to match",
+    ],
+    pricing: { starting: null, timeline: "Scoped after a free consult" },
+    faqs: [
+      { q: "What is an Amazon storefront?", a: "An Amazon storefront (Amazon calls it a Brand Store) is your own branded, multi-page shop inside Amazon, with its own URL. It lets you show your full range, tell your brand story and keep shoppers on your products instead of a competitor's." },
+      { q: "Do I need Amazon Brand Registry?", a: "Yes. Amazon Brand Stores and A+ Content are only available to brands enrolled in Amazon Brand Registry, which usually means having a registered or pending trademark. If you're not there yet, I can help you plan the storefront while that's sorted." },
+      { q: "How much does an Amazon storefront cost?", a: "It depends on how many pages and products you have and whether you need new photography or A+ Content. After a free chat I send a fixed quote, with monthly payment options." },
+      { q: "Can you make my Amazon storefront match my website?", a: "That's the idea. I design and build websites and Shopify stores too, so I can carry the same look, tone and imagery across your site and your Amazon storefront." },
+      { q: "Do you work with agencies?", a: "Yes. I regularly design and build under agency brands, like the Cablesmiths online store I built with Dilate." },
+      { q: "Are you only in Perth?", a: "I'm based in Perth and work with brands right across Australia and overseas, all remotely. Amazon storefronts don't need a meeting room." },
+    ],
+    relatedWork: [{ label: "Cablesmiths", services: "Online store design & build" }, "Hunter Markets"],
+    related: ["shopify", "woocommerce", "web-design", "brand"],
   },
 
   woocommerce: {
