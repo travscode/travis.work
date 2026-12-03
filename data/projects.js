@@ -18,17 +18,6 @@ export const projects = [
     //   "Over the last 20 years, I've built all kinds of digital stuff — from apps for startups and record labels to projects for Google and the UN. My work's been featured by Apple and picked up awards from Cannes, D&AD, Spike, The One Show, AWARD Awards, and the ACS. I've worked with top agencies like VML and Wunderman Thompson, helping brands like Wendy's, KitKat, HBF and Heinz bring their ideas to life.<br /><br />I love stepping into the unknown, knowing that real change often arrives shrouded in misunderstanding. I don't chase titles or jobs. I aim for roles that unite and uplift, always focused on the greater mission. I try to be a person of purpose — the type others turn to when limits need to be redefined. <br /><br />If you're tired of having a dream inside your head that you need to be reality, you've come to the right place. ",
     other:
       "I design and build things for the internet. I've been doing it for over 20 years, for everyone from small businesses to some of the world's biggest brands.<br /><br />I particularly enjoy working with good people on interesting problems.",
-    tags: [
-      "Design",
-      "Development",
-      "AI",
-      "Consultant",
-      "UI/UX",
-      "Creative Direction",
-      "Brand Identity",
-      "Web Development",
-      "AI Development",
-    ],
   },
   {
     label: "Houston Texans / Find Your H-Town",

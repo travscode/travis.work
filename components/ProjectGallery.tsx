@@ -112,7 +112,7 @@ const BookCta = () => (
     href={BOOKING_URL}
     external={BOOKING_URL.startsWith("http")}
     onClick={stop}
-    className="px-5 py-2.5 text-sm font-object-bold"
+    className="px-5 py-2.5 text-sm font-object-bold bg-tw-white text-tw-black"
   >
     {BOOKING_LABEL} →
   </FillPill>
